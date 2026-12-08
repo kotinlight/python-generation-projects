@@ -23,7 +23,7 @@
 
 ```bash
 git clone https://github.com
-cd ИМЯ_РЕПОЗИТОРИЯ/06_hangman
+cd python-generation-projects/06_hangman
 python3 hangman.py
 ```
 
