@@ -1,6 +1,18 @@
 UPPERCASE_LETTERS_AND_DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-# Основная функция конвертации
-def convert_to_n(number, n):
+# Функция конвертации в 10-чную систему
+def to_decimal(digits, base):
+    if digits.startswith('-'):
+        sign = -1
+        digits = digits[1:]
+    else:
+        sign = 1
+    num_new = 0
+    for el in digits:
+        digit = UPPERCASE_LETTERS_AND_DIGITS.index(el)
+        num_new = num_new * base + digit
+    return sign * num_new
+# Функция конвертации из 10-чной в n-чную систему счисления
+def from_decimal(number, n):
     number_n = []
     if number < 0:  # Если число отрицательное запоминаем знак
         sign = '-'
@@ -33,29 +45,36 @@ def is_valid_base(prompt):
         else:
             print('Основание должно быть в диапазоне от 2 до 36 включительно')
 # Функция ввода и проверки числа            
-def is_valid_num(prompt):
+def is_valid_num(prompt, base):
     while True:
-        num = input(f'{prompt}: ').strip()
-        if num.startswith('-'): #  Если число отрицательное
-            sign = '-'
-            num = num[1:]
+        num = input(f'{prompt}: ').upper().strip()
+        if num.startswith('-'):  # Если число отрицательное
+            sign = '-'  # Запминем знак
+            num = num[1:]  # Берем число через срез
         else:
             sign = ''
-        if num.isdigit():
-            return int(sign + num)
+        permissible = True
+        for el in num:  # Проверяем посимвольно в границах среза n-чной системы
+            if el not in UPPERCASE_LETTERS_AND_DIGITS[:base]:
+                permissible = False
+        if num != '' and permissible:
+            return sign + num  # Возвращаем со знаком
         else:
             print('Некорректный ввод')
-
+            
 while True:
-    base_prompt = 'Введите основание новой системы счисления'
-    base = is_valid_base(base_prompt)
-    num_prompt = 'Введите число в 10-ричном счислении'
-    num = is_valid_num(num_prompt)
-    num_base = convert_to_n(num, base)
+    from_base_prompt = 'Введите основание текущей системы счисления'
+    from_base = is_valid_base(from_base_prompt)
+    to_base_prompt = 'Введите основание новой системы счисления'
+    to_base = is_valid_base(to_base_prompt)    
+    num_prompt = 'Введите исходное число'
+    num = is_valid_num(num_prompt, from_base)
+    decimal = to_decimal(num, from_base)  # Промежуточное значение в 10-чнои счислнении
+    num_base = from_decimal(decimal, to_base)
 
-    print(f'Число в {base}-ричной системе счисления равно: {num_base}')
+    print(f'Число в {to_base}-чной системе счисления равно: {num_base}')
 
-    repet_prompt = 'Повторить Конвертацию?'
+    repet_prompt = 'Повторить конвертацию?'
     if ask_yes_no(repet_prompt) == 'нет':
-        print('Выход из программы')
+        print('Выход из программы!')
         break
